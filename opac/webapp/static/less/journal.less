@@ -727,6 +727,79 @@
 			}
 		}
 	}
+
+	@media @onlyMobile {
+		.levelMenu {
+			margin-left: 0;
+			margin-right: 0;
+
+			.container {
+				padding-left: 15px;
+				padding-right: 15px;
+			}
+
+			h2 {
+				display: none;
+			}
+
+			[class^="col-"] {
+				float: none;
+				width: 100%;
+				padding-top: 4px;
+				padding-bottom: 4px;
+			}
+
+			.btn-group {
+				display: table;
+				table-layout: fixed;
+
+				a.btn {
+					display: table-cell;
+					float: none;
+					width: 25%;
+					padding-left: 4px;
+					padding-right: 4px;
+					white-space: normal;
+					vertical-align: middle;
+				}
+			}
+		}
+
+		.journalContent {
+			.container {
+				margin-top: 0;
+				padding-left: 8px;
+				padding-right: 8px;
+			}
+
+			.share {
+				padding-left: 8px;
+				padding-right: 8px;
+			}
+		}
+
+		.issueList {
+			padding: 16px 10px;
+			overflow-x: hidden;
+
+			table {
+				width: 100%;
+				table-layout: fixed;
+			}
+
+			td,
+			th {
+				padding: 7px 4px;
+				overflow-wrap: anywhere;
+			}
+
+			.btn {
+				min-width: 38px;
+				min-height: 38px;
+				padding: 8px;
+			}
+		}
+	}
 	.journalSearch {
 		padding-bottom: 20px;
 
