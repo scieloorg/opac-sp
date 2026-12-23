@@ -8,6 +8,7 @@ const connect = require('gulp-connect');
 const gutil = require('gulp-util');
 const rename = require('gulp-rename');
 const concat = require('gulp-concat');
+const minifyCSS = require('gulp-minify-css');
 const stripDebug = require('gulp-strip-debug');
 
 
@@ -151,7 +152,7 @@ function processScieloBundlePrintLess(){
     .pipe(sourceMaps.init({loadMaps: true}))
     .pipe(concat(output['css']['scielo-bundle-print']))
     .pipe(less(output['css']['scielo-bundle-print']))
-    .pipe(cleanCSS())
+    .pipe(minifyCSS())
     .pipe(sourceMaps.write('./'))
     .pipe(dest(output['css']['folder']));
 }
@@ -162,7 +163,7 @@ function processScieloArticleStandaloneLess(){
     .pipe(sourceMaps.init({loadMaps: true}))
     .pipe(concat(output['css']['scielo-article-standalone']))
     .pipe(less(output['css']['scielo-article-standalone']))
-    .pipe(cleanCSS())
+    .pipe(minifyCSS())
     .pipe(sourceMaps.write('./'))
     .pipe(dest(output['css']['folder']));
 }
@@ -176,7 +177,12 @@ function processScieloBundleLess(){
             gutil.log(err);
             this.emit('end');
         }))
-    .pipe(cleanCSS())
+    .pipe(
+        cleanCSS()
+    )
+    .pipe(
+        minifyCSS()
+    )
     .pipe(sourceMaps.write('./'))
     .pipe(
         dest(output['css']['folder'])
@@ -194,7 +200,12 @@ function processScieloArticleLess(){
             gutil.log(err);
             this.emit('end');
         }))
-    .pipe(cleanCSS())
+    .pipe(
+        cleanCSS()
+    )
+    .pipe(
+        minifyCSS()
+    )
     .pipe(sourceMaps.write('./'))
     .pipe(
         dest(output['css']['folder'])

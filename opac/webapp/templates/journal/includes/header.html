@@ -32,14 +32,14 @@
       <div class="col-md-8 col-sm-6 brandLogo">
         <div class="row">
           {% if journal.logo_url %}
-            <div class="col-md-3 hidden-xs hidden-sm">
+            <div class="col-md-3 hidden-sm">
               <a href="{{ url_for('main.journal_detail', url_seg=journal.url_segment) }}">
                   <img src="{{ cimages.proxy_ssm_resource_url(journal.logo_url) }}"
                        class="image" alt="Logomarca do periódico: {{ journal.title }}" />
               </a>
             </div>
           {% else %}
-            <div class="col-md-1 hidden-xs hidden-sm">
+            <div class="col-md-1 hidden-sm">
             </div>
           {% endif %}
           <div class="col-md-9 col-md-offset-0 col-sm-11 col-sm-offset-1">
