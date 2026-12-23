@@ -43,7 +43,7 @@ def get_flt(column=None, value=None, term=""):
 
             if criteria is None:
                 criteria = q
-            elif term in ["ne", "not__contains", "nin"]:
+            elif term in ["ne", "nin"] or term.startswith("not__"):
                 criteria &= q
             else:
                 criteria |= q
@@ -61,7 +61,7 @@ def get_flt(column=None, value=None, term=""):
 
             if criteria is None:
                 criteria = q
-            elif term in ["ne", "not__contains", "nin"]:
+            elif term in ["ne", "nin"] or term.startswith("not__"):
                 criteria &= q
             else:
                 criteria |= q

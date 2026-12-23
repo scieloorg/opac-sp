@@ -7,6 +7,8 @@ import sys
 import unittest
 from uuid import uuid4
 
+import click
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEBAPP_PATH = os.path.abspath(os.path.join(HERE, "webapp"))
 sys.path.insert(0, HERE)
@@ -27,8 +29,7 @@ if FLASK_COVERAGE:
 else:
     COV = None
 
-from flask_migrate import Migrate, MigrateCommand  # noqa
-from flask_script import Manager, Shell  # noqa
+from flask_migrate import Migrate  # noqa
 from opac_schema.v1.models import (  # noqa
     Article,
     AuditLogEntry,
@@ -52,8 +53,32 @@ from webapp.utils.journal_static_page import PAGE_NAMES_BY_LANG  # noqa
 
 app = create_app()
 migrate = Migrate(app, dbsql)
-manager = Manager(app)
-manager.add_command("dbsql", MigrateCommand)
+
+
+class CommandManager:
+    """Compatibility facade backed by Flask's maintained Click CLI."""
+
+    def __init__(self, flask_app):
+        self.app = flask_app
+        self.cli = click.Group()
+
+    def command(self, func):
+        return self.cli.command(func.__name__)(func)
+
+    def option(self, *param_decls, **kwargs):
+        destination = kwargs.pop("dest", None)
+        if destination:
+            param_decls = param_decls + (destination,)
+        if kwargs.get("default") is False:
+            kwargs["is_flag"] = True
+        return click.option(*param_decls, **kwargs)
+
+    def run(self):
+        with self.app.app_context():
+            self.cli()
+
+
+manager = CommandManager(app)
 
 
 def make_shell_context():
@@ -70,7 +95,7 @@ def make_shell_context():
     )
 
 
-manager.add_command("shell", Shell(make_context=make_shell_context))
+app.shell_context_processor(make_shell_context)
 
 
 @manager.command
