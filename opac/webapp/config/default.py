@@ -266,14 +266,24 @@ SECRET_KEY = os.environ.get("OPAC_SECRET_KEY", "secr3t-k3y")
 MONGODB_NAME = os.environ.get("OPAC_MONGODB_NAME", "opac")
 MONGODB_HOST = os.environ.get("OPAC_MONGODB_HOST", "localhost")
 MONGODB_PORT = os.environ.get("OPAC_MONGODB_PORT", 27017)
-MONGODB_USER = os.environ.get("OPAC_MONGODB_USER", None)
-MONGODB_PASS = os.environ.get("OPAC_MONGODB_PASS", None)
+MONGODB_URI = os.environ.get("OPAC_MONGODB_URI")
+MONGODB_USER = os.environ.get("OPAC_MONGODB_USER") or os.environ.get(
+    "MONGODB_RS_USER"
+)
+MONGODB_PASS = os.environ.get("OPAC_MONGODB_PASS") or os.environ.get(
+    "MONGODB_RS_PASSWORD"
+)
 
-MONGODB_SETTINGS = {
-    "db": MONGODB_NAME,
-    "host": MONGODB_HOST,
-    "port": int(MONGODB_PORT),
-}
+MONGODB_SETTINGS = {"db": MONGODB_NAME}
+if MONGODB_URI:
+    MONGODB_SETTINGS["host"] = MONGODB_URI
+else:
+    MONGODB_SETTINGS.update(
+        {
+            "host": MONGODB_HOST,
+            "port": int(MONGODB_PORT),
+        }
+    )
 
 if MONGODB_USER and MONGODB_PASS:
     MONGODB_SETTINGS["username"] = MONGODB_USER
