@@ -1,4 +1,4 @@
-FROM python:3.11-alpine
+FROM python:3.6-alpine
 ENV PYTHONUNBUFFERED 1
 
 # Build-time metadata as defined at http://label-schema.org
@@ -44,6 +44,6 @@ USER nobody
 EXPOSE 8000
 
 HEALTHCHECK --interval=5m --timeout=3s \
-  CMD curl -f http://0.0.0.0:8000/ || exit 1
+  CMD curl -f http://localhost:8000/ || exit 1
 
 CMD gunicorn --worker-class=gevent --worker-connections=1000 --workers 3 --bind 0.0.0.0:8000 manager:app --chdir=/app/opac --timeout 150 --log-level INFO

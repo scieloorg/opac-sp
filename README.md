@@ -4,11 +4,6 @@
 
 ### Instalação e configuração
 
-O ambiente modernizado usa Python 3.11 e MongoDB 8.0. Para atualizar uma
-instalação existente em MongoDB 3.6, siga o
-[roteiro de migração](docs/mongodb-3.6-to-8.0.md); o diretório de dados antigo
-não pode ser montado diretamente na versão nova.
-
 
 Em nossa `wiki <https://github.com/scieloorg/opac/wiki>`_ você tem as diferentes guias de instalação e configuração para diferentes ambientes:
 

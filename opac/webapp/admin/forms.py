@@ -6,10 +6,10 @@ from wtforms import fields, form, validators
 
 
 class LoginForm(form.Form):
-    email = fields.StringField(
-        _("Email"), validators=[validators.DataRequired(), validators.Email()]
+    email = fields.TextField(
+        _("Email"), validators=[validators.required(), validators.email()]
     )
-    password = fields.PasswordField(_("Senha"), validators=[validators.DataRequired()])
+    password = fields.PasswordField(_("Senha"), validators=[validators.required()])
 
     def validate_password(self, field):
         user = controllers.get_user_by_email(self.email.data)
@@ -20,10 +20,10 @@ class LoginForm(form.Form):
 
 
 class EmailForm(form.Form):
-    email = fields.StringField(
-        _("Email"), validators=[validators.DataRequired(), validators.Email()]
+    email = fields.TextField(
+        _("Email"), validators=[validators.required(), validators.email()]
     )
 
 
 class PasswordForm(form.Form):
-    password = fields.PasswordField(_("Senha"), validators=[validators.DataRequired()])
+    password = fields.PasswordField(_("Senha"), validators=[validators.required()])

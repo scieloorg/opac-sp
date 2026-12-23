@@ -12,6 +12,7 @@ from flask_caching import Cache
 from flask_htmlmin import HTMLMIN
 from flask_login import LoginManager, current_user
 from flask_mail import Mail
+from flask_mongoengine import MongoEngine
 from flask_sqlalchemy import SQLAlchemy
 from opac_schema.v1.models import (
     Article,
@@ -27,8 +28,6 @@ from opac_schema.v1.models import (
 from raven.contrib.flask import Sentry
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.routing import BaseConverter
-
-from .mongodb import MongoEngine
 
 login_manager = LoginManager()
 dbmongo = MongoEngine()
