@@ -2888,11 +2888,38 @@ class TestArticleDetailV3Meta(BaseTestCase):
                 parse_qs(content_url.query), {"format": ["pdf"], "lang": ["es"]}
             )
 
-    def test_article_detail_v3_creates_meta_citation_xml_url(self):
+    @patch("webapp.main.views.fetch_data")
+    def test_article_without_xml_has_no_xml_metadata_and_returns_404(self, fetch_data):
+        utils.makeOneCollection()
+        article = utils.makeOneArticle({
+            "original_language": "es",
+            "pdfs": [{"lang": "es", "url": "https://ssm.example.org/article.pdf"}],
+        })
+        url = url_for(
+            "main.article_detail_v3",
+            url_seg=article.journal.url_segment,
+            article_pid_v3=article.aid,
+        )
+        response = self.client.get(url)
+        self.assertStatus(response, 200)
+        soup = BeautifulSoup(response.data, "html.parser")
+        self.assertIsNone(soup.find("meta", attrs={"name": "citation_xml_url"}))
+        self.assertIsNotNone(soup.find("meta", attrs={"name": "citation_pdf_url"}))
+
+        for rewrite in (True, False):
+            with self.subTest(rewrite=rewrite), patch.dict(
+                current_app.config, SSM_XML_URL_REWRITE=rewrite
+            ):
+                response = self.client.get(url, query_string={"format": "xml", "lang": "es"})
+                self.assertStatus(response, 404)
+        fetch_data.assert_not_called()
+
+    @patch("webapp.main.views.render_html", return_value=("", []))
+    def test_article_detail_v3_creates_meta_citation_xml_url(self, render_html):
         """
         Teste se ``view function`` ``article_detail_v3``,
         cria a tag meta cujo name="citation_xml_url" e conteúdo do endereço do
-        pdf no padrão
+        XML no padrão
         https://website/j/acron/a/pidv3/?format=xml
         `<meta name="citation_xml_url"
           content="https://website/j/acron/a/pidv3/?format=xml"/>`
@@ -2913,6 +2940,7 @@ class TestArticleDetailV3Meta(BaseTestCase):
                     "title": "Article Y",
                     "original_language": "en",
                     "languages": ["es", "pt", "en"],
+                    "xml": "https://ssm.example.org/article.xml",
                     "issue": issue,
                     "journal": journal,
                     "url_segment": "10-11",

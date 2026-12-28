@@ -1319,7 +1319,7 @@ def article_detail(url_seg, url_seg_issue, url_seg_article, lang_code=""):
 
 @main.route("/j/<string:url_seg>/a/<string:article_pid_v3>/")
 @main.route("/j/<string:url_seg>/a/<string:article_pid_v3>/<string:part>/")
-@cache.cached(key_prefix=cache_key_with_lang)
+@cache.cached(key_prefix=cache_key_with_lang_with_qs)
 def article_detail_v3(url_seg, article_pid_v3, part=None):
     qs_lang = request.args.get("lang", type=str) or None
     qs_goto = request.args.get("goto", type=str) or None
@@ -1418,16 +1418,18 @@ def article_detail_v3(url_seg, article_pid_v3, part=None):
                 for lang in text_languages
             ]
         )
-        citation_xml_url = "{}{}".format(
-            website,
-            url_for(
-                "main.article_detail_v3",
-                url_seg=article.journal.url_segment,
-                article_pid_v3=article_pid_v3,
-                format="xml",
-                lang=article.original_language,
-            ),
-        )
+        citation_xml_url = None
+        if article.xml:
+            citation_xml_url = "{}{}".format(
+                website,
+                url_for(
+                    "main.article_detail_v3",
+                    url_seg=article.journal.url_segment,
+                    article_pid_v3=article_pid_v3,
+                    format="xml",
+                    lang=article.original_language,
+                ),
+            )
         context = {
             "next_article": qs_stop != "next",
             "previous_article": qs_stop != "previous",
@@ -1463,6 +1465,8 @@ def article_detail_v3(url_seg, article_pid_v3, part=None):
         raise abort(404, _("Recurso do Artigo não encontrado. Caminho inválido!"))
 
     def _handle_xml():
+        if not article.xml:
+            abort(404, _("XML do Artigo não encontrado"))
         if current_app.config["SSM_XML_URL_REWRITE"]:
             result = fetch_data(use_ssm_url(article.xml))
         else:
