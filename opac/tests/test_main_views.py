@@ -2,6 +2,7 @@
 import pathlib
 import unittest
 import warnings
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlparse
 
@@ -9,6 +10,7 @@ import flask
 from bs4 import BeautifulSoup
 from flask import current_app, g, render_template, url_for
 from flask_babelex import gettext as _
+from webapp import cache
 from webapp.config.lang_names import display_original_lang_name
 from webapp.main.views import NonRetryableError, RetryableError
 
@@ -17,6 +19,20 @@ from .base import BaseTestCase
 
 
 class MainTestCase(BaseTestCase):
+    def test_local_media_stream_bypasses_cache_and_supports_ranges(self):
+        with TemporaryDirectory() as root:
+            pathlib.Path(root, "sample.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+            with patch.dict(current_app.config, MEDIA_ROOT=root), patch.object(
+                cache.cache, "set"
+            ) as cache_set:
+                response = self.client.get(
+                    "/media/sample.pdf/", headers={"Range": "bytes=0-3"}, buffered=True
+                )
+                self.assertStatus(response, 206)
+                self.assertEqual(response.data, b"%PDF")
+                self.assertEqual(response.headers["Content-Range"], "bytes 0-3/14")
+                cache_set.assert_not_called()
+
     def test_home_page(self):
         """
         Teste da página inicial, deve retorna utf-8 como conjunto de caracter e

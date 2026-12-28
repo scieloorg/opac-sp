@@ -1910,8 +1910,8 @@ def error_form():
 
 
 @main.route("/media/<path:filename>/", methods=["GET"])
-@cache.cached(key_prefix=cache_key_with_lang)
 def download_file_by_filename(filename):
+    # send_from_directory streams an open file that Redis cannot serialize.
     media_root = current_app.config["MEDIA_ROOT"]
     return send_from_directory(media_root, filename)
 

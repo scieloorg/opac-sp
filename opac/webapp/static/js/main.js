@@ -159,6 +159,7 @@ var Portal = {
 			$(".alternativeHeader").each(function() {
 				var menu = $(".mainMenu nav ul").html();
 				$(this).find("nav ul").html(menu);
+				$(this).css("top", -$(this).outerHeight());
 			});
 
 			var headerHeight = $("header").outerHeight();
@@ -174,7 +175,7 @@ var Portal = {
 					});
 				} else {
 					$(".alternativeHeader").stop(true,false).animate({
-						top: "-65px"
+						top: -$(".alternativeHeader").outerHeight()
 					},200,function() {
 						if($(this).find(".mainMenu").is(":visible"))
 							$(this).find(".menu").trigger("click");
@@ -403,7 +404,36 @@ var Portal = {
 				prev = $(".slide-back", container),
 				next = $(".slide-next", container),
 
-				containerWidth = $(".slide-container", container).outerWidth();
+				viewport = $(".slide-container", container),
+				containerWidth = viewport.outerWidth();
+
+			// Recalculate the track when a change of orientation switches layouts.
+			var nativeScroll = viewport.css("scroll-snap-type") === "x mandatory";
+			if (container.closest(".collection .block").length) {
+				$(window).off("resize." + id).on("resize." + id, function() {
+					if (nativeScroll !== (viewport.css("scroll-snap-type") === "x mandatory")) {
+						Portal.Slider.call(container[0]);
+					}
+				});
+				viewport.off("scroll.slider").scrollLeft(0);
+				prev.add(next).off("click").css("top", "");
+				wrapper.stop(true).css({left: "", width: ""});
+			}
+			if (nativeScroll) {
+				var track = viewport[0];
+				function updateArrows() {
+					prev.toggle(track.scrollLeft > 1);
+					next.toggle(track.scrollLeft + track.clientWidth < track.scrollWidth - 1);
+				}
+				prev.add(next).on("click", function(e) {
+					e.preventDefault();
+					var direction = $(this).is(prev) ? -1 : 1;
+					track.scrollBy({left: direction * track.clientWidth, behavior: "smooth"});
+				});
+				viewport.on("scroll.slider", updateArrows);
+				updateArrows();
+				return;
+			}
 
 				warray = [];
 				harray = [];
