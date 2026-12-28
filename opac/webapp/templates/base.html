@@ -88,7 +88,7 @@
       </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/scielo-bundle-min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scielo-bundle-min.js') }}?v={{ config.VCS_REF }}"></script>
 
     {% if config.COOKIE_POLICY_ENABLED %}
       <script src="{{ config.COOKIE_POLICY_URL }}"></script>

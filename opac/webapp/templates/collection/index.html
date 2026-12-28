@@ -105,9 +105,9 @@
             <div class="col-md-12">
               <h2>SciELO <span>Press Releases</span></h2>
               <div class="slider" id="pressreleases">
-                <a href="javascript:;" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
-                <a href="javascript:;" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
-                <div class="slide-container">
+                <a href="javascript:;" aria-label="{% trans %}Anterior{% endtrans %}" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
+                <a href="javascript:;" aria-label="{% trans %}Próximo{% endtrans %}" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
+                <div class="slide-container" tabindex="0" aria-label="SciELO Press Releases">
                   <div class="slide-wrapper">
                     {% for press_release in press_releases %}
                       {% include "press_release/includes/press_releases_row.html" %}
@@ -127,9 +127,9 @@
             <div class="col-md-12">
               <h2>SciELO <span>{% trans %}em perspectiva{% endtrans %}</span></h2>
               <div class="slider" id="perspective">
-                <a href="javascript:;" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
-                <a href="javascript:;" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
-                <div class="slide-container">
+                <a href="javascript:;" aria-label="{% trans %}Anterior{% endtrans %}" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
+                <a href="javascript:;" aria-label="{% trans %}Próximo{% endtrans %}" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
+                <div class="slide-container" tabindex="0" aria-label="SciELO {% trans %}em perspectiva{% endtrans %}">
                   <div class="slide-wrapper">
                     {% for item in news %}
                       {% include "news/includes/collection_news_row.html" %}
@@ -149,9 +149,9 @@
             <div class="col-md-12">
               <h2><span>Twitter</span> <a href="https://twitter.com/{{ config.TWITTER_SCREEN_NAME }}" target="_blank">@{{ config.TWITTER_SCREEN_NAME }}</a></h2>
               <div class="slider" id="twitter">
-                <a href="javascript:;" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
-                <a href="javascript:;" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
-                <div class="slide-container">
+                <a href="javascript:;" aria-label="{% trans %}Anterior{% endtrans %}" class="slide-back"><span class="glyphBtn arrowLeft"></span></a>
+                <a href="javascript:;" aria-label="{% trans %}Próximo{% endtrans %}" class="slide-next"><span class="glyphBtn arrowRight"></span></a>
+                <div class="slide-container" tabindex="0" aria-label="Twitter">
                   <div class="slide-wrapper twitter-timeline-container">
                     {% for tweet in tweets %}
                       {% with is_highlight = loop.index == 1 %}
