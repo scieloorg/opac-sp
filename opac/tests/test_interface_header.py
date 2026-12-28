@@ -1,5 +1,8 @@
 # coding: utf-8
 
+from unittest.mock import patch
+
+from bs4 import BeautifulSoup
 from flask import current_app, url_for
 
 from . import utils
@@ -7,6 +10,32 @@ from .base import BaseTestCase
 
 
 class HeaderTestCase(BaseTestCase):
+    def test_spa_shows_the_scielo_logo_and_collection_name_in_all_languages(self):
+        logo = url_for("static", filename="img/logo-scielo.svg")
+        with patch.dict(current_app.config, OPAC_COLLECTION="spa"):
+            utils.makeOneCollection({
+                "name_pt": "Saúde Pública",
+                "name_en": "Public Health",
+                "name_es": "Salud Pública",
+                "home_logo_pt": "https://www.scielosp.org/media/images/home_logo_pt.png",
+            })
+            for lang, name in (
+                ("pt_BR", "Saúde Pública"), ("en", "Public Health"), ("es", "Salud Pública")
+            ):
+                with self.subTest(lang=lang):
+                    response = self.client.get(
+                        url_for("main.set_locale", lang_code=lang), follow_redirects=True
+                    )
+                    self.assertStatus(response, 200)
+                    header = BeautifulSoup(response.data, "html.parser").select_one(".brandLogo")
+                    self.assertEqual(header.img["src"], logo)
+                    self.assertEqual(header.img["alt"], "SciELO")
+                    self.assertEqual(header.small.get_text(strip=True), name)
+                    self.assertEqual(
+                        header.get_text(" ", strip=True),
+                        f"{name} Scientific Electronic Library Online",
+                    )
+
     def test_current_language_when_set_pt_br(self):
         """
         Teste para alterar o idioma da interface, nesse teste a URL:
