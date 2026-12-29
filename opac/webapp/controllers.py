@@ -19,7 +19,6 @@ import xlsxwriter
 from flask import current_app, url_for
 from flask_babelex import gettext as _
 from flask_babelex import lazy_gettext as __
-from flask_mongoengine import Pagination
 from legendarium.formatter import descriptive_very_short_format
 from mongoengine import Q
 from mongoengine.errors import InvalidQueryError
@@ -37,6 +36,8 @@ from opac_schema.v1.models import (
 from scieloh5m5 import h5m5
 from slugify import slugify
 from webapp import dbsql
+
+from .mongodb import Pagination
 
 from .choices import INDEX_NAME, JOURNAL_STATUS, STUDY_AREAS
 from .models import User
@@ -244,7 +245,7 @@ def get_journals_paginated(
     per_page=20,
 ):
     """
-    Retorna um objeto Pagination (flask-mongoengine) com a lista de periódicos filtrados
+    Retorna um objeto Pagination com a lista de periódicos filtrados
     pelo titulo (title_query) e pelo parametro ``is_public``, ordenado pelo campo indicado
     pelo parametro ``order_by``.
     Os parametros:
@@ -741,9 +742,10 @@ def get_issues_for_grid_by_jid(jid, **kwargs):
     else:
         previous_issue = None
 
-    # o primiero item da lista é o último número.
-    # condicional para verificar se issues contém itens
-    last_issue = issues[0].journal.last_issue
+    # O primeiro item da lista é o último número. Um periódico recém-criado
+    # ainda pode não ter fascículos.
+    first_issue = issues.first() if issues else None
+    last_issue = first_issue.journal.last_issue if first_issue else None
 
     return {
         "ahead": issue_ahead,  # ahead of print
@@ -767,12 +769,38 @@ def get_issue_nav_bar_data(journal=None, issue=None):
         last_issue = None
 
     elif journal:
-        if not journal.last_issue or journal.last_issue.type not in ("volume_issue", "regular") or journal.last_issue.type not in ("volume_issue", "regular"):
+        if not journal.last_issue or journal.last_issue.type not in (
+            "volume_issue",
+            "regular",
+        ):
             set_last_issue_and_issue_count(journal)
 
-        last_issue = get_issue_by_iid(journal.last_issue.iid)
+        last_issue = None
+        if journal.last_issue:
+            # Prefer the full Issue document, but keep the embedded snapshot as
+            # a valid fallback while imports or migrations are in progress.
+            last_issue = get_issue_by_iid(journal.last_issue.iid) or journal.last_issue
 
     item = issue or last_issue
+
+    if item is None:
+        return {
+            "previous_item": None,
+            "next_item": None,
+            "issue": issue,
+            "last_issue": None,
+        }
+
+    # LastIssue is an embedded snapshot and has no ordering field. It is still
+    # useful for rendering the current-issue links when the corresponding
+    # document has not been imported yet.
+    if not hasattr(item, "order"):
+        return {
+            "previous_item": None,
+            "next_item": None,
+            "issue": issue,
+            "last_issue": last_issue,
+        }
 
     if item.type == "ahead" or item.number == "ahead":
         previous = Issue.objects(
@@ -831,6 +859,11 @@ def set_last_issue_and_issue_count(journal):
 
     try:
         last_issue = issues.order_by(*order_by).first()
+
+        if last_issue is None:
+            journal.last_issue = None
+            journal.save()
+            return journal
 
         journal.last_issue = LastIssue(
             volume=last_issue.volume,

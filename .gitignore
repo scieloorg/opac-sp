@@ -80,3 +80,12 @@ opac/webapp/media/images/*.*
 
 # nodejs/gulp/etc
 node_modules/
+
+# Local MongoDB backups
+*.archive.gz
+
+# Local MongoDB credentials
+.env.mongo-rs.local
+
+# Local container data
+data/redis-cache-data-dev/

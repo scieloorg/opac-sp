@@ -957,13 +957,23 @@ class PagesAdminView(OpacBaseAdminView):
 
     form_args = dict(
         language=dict(choices=choices.LANGUAGES_CHOICES),
-        journal=dict(
-            choices=[("", "------")]
-            + [(journal.acronym, journal.title) for journal in Journal.objects.all()]
-        ),
+        journal=dict(choices=[("", "------")]),
     )
 
     form_excluded_columns = ("created_at", "updated_at")
+
+    @staticmethod
+    def _set_journal_choices(form):
+        form.journal.choices = [("", "------")] + [
+            (journal.acronym, journal.title) for journal in Journal.objects.all()
+        ]
+        return form
+
+    def create_form(self, obj=None):
+        return self._set_journal_choices(super().create_form(obj))
+
+    def edit_form(self, obj=None):
+        return self._set_journal_choices(super().edit_form(obj))
 
     @admin.expose("/ajx/", methods=("GET", "POST"))
     def save_ajax_view(self):
